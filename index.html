@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>酶抑制劑互動學習室</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-title">
+      <h1>酶抑制劑互動學習室</h1>
+      <p>探索抑制劑如何減慢酶反應速率，以及曲線圖背後的微觀變化</p>
+    </div>
+    <nav class="tab-nav" role="tablist">
+      <button class="tab-btn active" data-tab="tab-mechanism" role="tab">1. 認識兩種抑制劑</button>
+      <button class="tab-btn" data-tab="tab-lab" role="tab">2. 探究實驗室</button>
+      <button class="tab-btn" data-tab="tab-quiz" role="tab">3. 隨堂小測驗</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== 分頁 1：認識兩種抑制劑 ==================== -->
+    <section id="tab-mechanism" class="tab-panel active">
+      <div class="card">
+        <div class="mode-switcher">
+          <button class="mode-btn active" data-mech="normal">正常反應（無抑制劑）</button>
+          <button class="mode-btn" data-mech="block">抑制劑：阻止進入</button>
+          <button class="mode-btn" data-mech="shape">抑制劑：改變形狀</button>
+        </div>
+
+        <div class="svg-stage-wrap">
+          <svg id="mech-svg" viewBox="0 0 640 310" aria-label="酶抑制劑作用動畫">
+            <defs>
+              <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#eef2f7" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect width="640" height="310" fill="url(#grid)" rx="14" />
+
+            <!-- 酶本體（活性部位為半徑 34 的精準半圓凹槽，與半徑 32 的受質緊密互補） -->
+            <g id="enzyme-group">
+              <path id="enzyme-body" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"
+                d="M 180 90 L 278 90 Q 285 90 285 97 L 285 116 C 266.2 116, 251 131.2, 251 150 C 251 168.8, 266.2 184, 285 184 L 285 203 Q 285 210 278 210 L 234 210 L 216 184 L 198 210 L 180 210 C 136 210, 122 184, 122 150 C 122 116, 136 90, 180 90 Z" />
+              <!-- 活性部位內側亮邊提示 -->
+              <path id="active-site-rim" fill="none" stroke="#bfdbfe" stroke-width="4" stroke-linecap="round"
+                d="M 282 118 C 265 119, 252 133, 252 150 C 252 167, 265 181, 282 182" />
+              <text x="188" y="156" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">酶</text>
+              <!-- 活性部位標示 -->
+              <line id="active-site-line" x1="268" y1="128" x2="302" y2="66" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text id="active-site-label" x="306" y="61" fill="#334155" font-size="14" font-weight="600">活性部位</text>
+            </g>
+
+            <!-- 抑制劑：阻止進入（半徑 32，與活性部位緊密吻合） -->
+            <g id="inh-block-group" opacity="0">
+              <circle cx="0" cy="0" r="32" fill="#f97316" stroke="#c2410c" stroke-width="3" />
+              <text x="0" y="6" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">抑制劑</text>
+            </g>
+
+            <!-- 抑制劑：改變形狀（頂部三角形與酶底部缺口緊密吻合） -->
+            <g id="inh-shape-group" opacity="0">
+              <polygon points="0,-26 18,0 25,24 -25,24 -18,0" fill="#8b5cf6" stroke="#6d28d9" stroke-width="3" stroke-linejoin="round" />
+              <text x="0" y="17" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">抑制劑</text>
+            </g>
+
+            <!-- 受質（半徑 32，與活性部位緊密互補） -->
+            <g id="substrate-group">
+              <circle cx="0" cy="0" r="32" fill="#10b981" stroke="#047857" stroke-width="3" />
+              <text x="0" y="6" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">受質</text>
+            </g>
+
+            <!-- 生成物（分解後的兩個半圓） -->
+            <g id="product-1" opacity="0">
+              <path d="M -30 0 A 30 30 0 0 1 30 0 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2.5" />
+              <text x="0" y="-8" fill="#713f12" font-size="12" font-weight="700" text-anchor="middle">生成物</text>
+            </g>
+            <g id="product-2" opacity="0">
+              <path d="M 30 0 A 30 30 0 0 1 -30 0 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5" />
+              <text x="0" y="17" fill="#713f12" font-size="12" font-weight="700" text-anchor="middle">生成物</text>
+            </g>
+
+            <!-- 無法結合標記 -->
+            <g id="reject-mark" opacity="0">
+              <circle cx="362" cy="104" r="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" />
+              <text x="362" y="111" fill="#dc2626" font-size="20" font-weight="800" text-anchor="middle">✕</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="mech-caption" class="caption-box">
+          步驟 1：受質靠近酶的活性部位，兩者形狀互相配合。
+        </div>
+
+        <div class="mech-controls">
+          <div class="control-group">
+            <button id="mech-play-btn" class="btn btn-primary">暫停</button>
+            <button id="mech-slow-btn" class="btn btn-outline">慢動作：關</button>
+          </div>
+          <div class="step-group">
+            <span class="step-label">分步觀察：</span>
+            <button class="btn btn-step active" data-step="0">步驟 1</button>
+            <button class="btn btn-step" data-step="1">步驟 2</button>
+            <button class="btn btn-step" data-step="2">步驟 3</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：探究實驗室 ==================== -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="lab-grid">
+        <!-- 左側：控制面板與微觀容器 -->
+        <div class="card lab-left">
+          <div class="card-head">
+            <h2>微觀反應容器</h2>
+            <div class="live-stats">
+              <span class="stat-pill stat-sub">剩餘受質：<strong id="stat-substrate">40</strong></span>
+              <span class="stat-pill stat-prod">生成物：<strong id="stat-product">0</strong></span>
+              <span class="stat-pill stat-blk">被阻擋的酶：<strong id="stat-blocked">0 / 10</strong></span>
+            </div>
+          </div>
+
+          <canvas id="sim-canvas" width="520" height="300"></canvas>
+
+          <div class="sim-legend">
+            <span><i class="dot dot-enz"></i>酶（亮邊為活性部位）</span>
+            <span><i class="dot dot-sub"></i>受質</span>
+            <span><i class="dot dot-prod"></i>生成物（淺色）</span>
+            <span><i class="dot dot-block"></i>抑制劑（阻止進入）</span>
+          </div>
+          <p class="sim-tip">觀察重點：受質必須剛好撞入酶的凹形「活性部位」才能反應；撞到酶的其他部分或被擋住時會直接彈開。</p>
+
+          <div class="controls-panel">
+            <div class="control-row">
+              <label class="control-title">實驗條件（以「阻止進入」的抑制劑為例）：</label>
+              <div class="pill-selector" id="lab-type-selector">
+                <button class="pill-btn active" data-type="none">沒有抑制劑</button>
+                <button class="pill-btn" data-type="block">有抑制劑（阻止進入）</button>
+              </div>
+            </div>
+
+            <div class="sliders-row">
+              <div class="slider-box" id="conc-slider-wrap">
+                <div class="slider-header">
+                  <label for="slider-conc">抑制劑濃度</label>
+                  <strong id="val-conc">0%</strong>
+                </div>
+                <input id="slider-conc" type="range" min="20" max="80" step="20" value="60" disabled />
+                <div class="slider-ticks"><span>20%</span><span>40%</span><span>60%</span><span>80%</span></div>
+              </div>
+
+              <div class="slider-box">
+                <div class="slider-header">
+                  <label for="slider-sub">初始受質數量</label>
+                  <strong id="val-sub">40 個</strong>
+                </div>
+                <input id="slider-sub" type="range" min="20" max="60" step="20" value="40" />
+                <div class="slider-ticks"><span>少 (20)</span><span>中 (40)</span><span>多 (60)</span></div>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button id="lab-start-btn" class="btn btn-primary">開始實驗</button>
+              <button id="lab-pause-btn" class="btn btn-outline" disabled>暫停</button>
+              <button id="lab-reset-btn" class="btn btn-outline">重設</button>
+              <button id="lab-speed-btn" class="btn btn-outline">速度：1×</button>
+              <button id="lab-clear-ref-btn" class="btn btn-danger-outline">清除圖表紀錄</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：實時曲線圖與互動解說 -->
+        <div class="card lab-right">
+          <div class="card-head">
+            <h2>生成物的產量對時間曲線圖</h2>
+            <span id="lab-status-badge" class="status-badge">建議先執行「沒有抑制劑」建立虛線對照</span>
+          </div>
+
+          <canvas id="graph-canvas" width="520" height="330"></canvas>
+
+          <div class="graph-legend">
+            <span><i class="line-dashed"></i>沒有抑制劑（虛線對照）</span>
+            <span><i class="line-solid"></i>有抑制劑（實線）</span>
+          </div>
+
+          <div class="insight-section">
+            <p class="insight-prompt">點擊下方按鈕，在圖表上高亮對應區域並查看原因：</p>
+            <div class="insight-btns">
+              <button class="btn btn-insight" data-zone="start">① 為何起步斜率不同？</button>
+              <button class="btn btn-insight" data-zone="middle">② 為何中段變緩？</button>
+              <button class="btn btn-insight" data-zone="plateau">③ 為何最後高度相同？</button>
+            </div>
+            <div id="insight-box" class="insight-box">
+              完成一次「沒有抑制劑」與一次「有抑制劑」的實驗後，試試點擊上方三個問題，看看曲線每一段代表甚麼！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：隨堂小測驗 ==================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card quiz-card">
+        <h2>隨堂小測驗</h2>
+        <p class="quiz-intro">請填寫個人資料並完成以下 6 題，提交後系統會即時顯示成績並把答案紀錄給老師。</p>
+
+        <form id="quiz-form" novalidate>
+          <div class="student-info-grid">
+            <div class="input-group">
+              <label for="stu-class">班別 <span class="req">*</span></label>
+              <select id="stu-class" name="stuClass" required>
+                <option value="">請選擇班別</option>
+                <option value="4A">4A</option>
+                <option value="4B">4B</option>
+                <option value="4C">4C</option>
+                <option value="4D">4D</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="stu-no">學號 <span class="req">*</span></label>
+              <select id="stu-no" name="stuNo" required>
+                <option value="">請選擇學號</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="quiz-item" data-q="q1">
+            <p class="q-title">1. 【多項選擇題】酶抑制劑對酶反應有甚麼影響？</p>
+            <div class="options-list">
+              <label class="option-label"><input type="radio" name="q1" value="A" /> A. 加快生成物的生成速率</label>
+              <label class="option-label"><input type="radio" name="q1" value="B" /> B. 減慢酶反應的生成速率</label>
+              <label class="option-label"><input type="radio" name="q1" value="C" /> C. 增加生成物的最終總產量</label>
+              <label class="option-label"><input type="radio" name="q1" value="D" /> D. 令受質的數量增加</label>
+            </div>
+            <div class="q-feedback" id="fb-q1"></div>
+          </div>
+
+          <div class="quiz-item" data-q="q2">
+            <p class="q-title">2. 【多項選擇題】課本提及的兩種抑制劑，分別如何減慢酶反應？</p>
+            <div class="options-list">
+              <label class="option-label"><input type="radio" name="q2" value="A" /> A. 兩者都會直接分解受質</label>
+              <label class="option-label"><input type="radio" name="q2" value="B" /> B. 兩者都會改變受質的形狀</label>
+              <label class="option-label"><input type="radio" name="q2" value="C" /> C. 一種阻止受質進入活性部位，另一種與酶結合並改變活性部位的形狀</label>
+              <label class="option-label"><input type="radio" name="q2" value="D" /> D. 一種增加反應溫度，另一種降低反應溫度</label>
+            </div>
+            <div class="q-feedback" id="fb-q2"></div>
+          </div>
+
+          <div class="quiz-item" data-q="q3">
+            <p class="q-title">3. 【填充題】有些抑制劑與酶結合後，會改變酶的「<input type="text" id="q3-input" name="q3" class="blank-input" placeholder="請填寫四個字" />」形狀，使受質無法再與酶配合。</p>
+            <div class="q-feedback" id="fb-q3"></div>
+          </div>
+
+          <div class="quiz-item" data-q="q4">
+            <p class="q-title">4. 【多項選擇題】在「生成物的產量對時間」曲線圖中，為甚麼「有抑制劑」的實線在起步階段比「沒有抑制劑」的虛線平緩？</p>
+            <div class="options-list">
+              <label class="option-label"><input type="radio" name="q4" value="A" /> A. 因為有抑制劑時，初始的受質數量較少</label>
+              <label class="option-label"><input type="radio" name="q4" value="B" /> B. 因為抑制劑阻礙受質進入活性部位，令每秒產出的生成物減少（反應速率較低）</label>
+              <label class="option-label"><input type="radio" name="q4" value="C" /> C. 因為生成物會自動變回受質</label>
+              <label class="option-label"><input type="radio" name="q4" value="D" /> D. 因為全部受質在起步時已經消耗完畢</label>
+            </div>
+            <div class="q-feedback" id="fb-q4"></div>
+          </div>
+
+          <div class="quiz-item" data-q="q5">
+            <p class="q-title">5. 【填充題】當初始受質數量一樣時，「有抑制劑」與「沒有抑制劑」兩條曲線最後到達的水平高度會是「<input type="text" id="q5-input" name="q5" class="blank-input" placeholder="填：相同／不同" />」的。</p>
+            <div class="q-feedback" id="fb-q5"></div>
+          </div>
+
+          <div class="quiz-item" data-q="q6">
+            <p class="q-title">6. 【多項選擇題】在探究實驗室中，如果你希望曲線最後的水平高度（生成物總產量）上升，應該改變哪一項條件？</p>
+            <div class="options-list">
+              <label class="option-label"><input type="radio" name="q6" value="A" /> A. 增加初始受質數量</label>
+              <label class="option-label"><input type="radio" name="q6" value="B" /> B. 調低抑制劑濃度</label>
+              <label class="option-label"><input type="radio" name="q6" value="C" /> C. 調高抑制劑濃度</label>
+              <label class="option-label"><input type="radio" name="q6" value="D" /> D. 加快動畫播放速度</label>
+            </div>
+            <div class="q-feedback" id="fb-q6"></div>
+          </div>
+
+          <div class="quiz-actions">
+            <button type="submit" id="quiz-submit-btn" class="btn btn-primary btn-lg">提交答案並紀錄</button>
+            <button type="button" id="quiz-retry-btn" class="btn btn-outline btn-lg" style="display:none;">重新作答</button>
+          </div>
+
+          <div id="quiz-result-banner" class="result-banner" style="display:none;"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
