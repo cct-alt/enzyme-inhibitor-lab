@@ -309,7 +309,12 @@ body {
 .dot-enz { background: #3b82f6; }
 .dot-sub { background: #10b981; }
 .dot-prod { background: rgba(253, 224, 71, 0.55); border: 1px solid rgba(202, 138, 4, 0.45); }
-.dot-block { background: #f97316; }
+.dot-block {
+  width: 16px;
+  height: 11px;
+  border-radius: 6px 2px 2px 6px;
+  background: #f97316;
+}
 
 .line-dashed,
 .line-solid {
