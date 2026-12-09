@@ -51,10 +51,11 @@
               <text id="active-site-label" x="306" y="61" fill="#334155" font-size="14" font-weight="600">活性部位</text>
             </g>
 
-            <!-- 抑制劑：阻止進入（半徑 32，與活性部位緊密吻合） -->
+            <!-- 抑制劑：阻止進入（左半部半圓與活性部位互補，右半部為不同形狀的方形凸出） -->
             <g id="inh-block-group" opacity="0">
-              <circle cx="0" cy="0" r="32" fill="#f97316" stroke="#c2410c" stroke-width="3" />
-              <text x="0" y="6" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">抑制劑</text>
+              <path d="M 0 -32 A 32 32 0 0 0 0 32 L 10 32 L 10 21 L 42 21 L 42 -21 L 10 -21 L 10 -32 Z"
+                fill="#f97316" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" />
+              <text x="5" y="6" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">抑制劑</text>
             </g>
 
             <!-- 抑制劑：改變形狀（頂部三角形與酶底部缺口緊密吻合） -->
@@ -81,14 +82,14 @@
 
             <!-- 無法結合標記 -->
             <g id="reject-mark" opacity="0">
-              <circle cx="362" cy="104" r="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" />
-              <text x="362" y="111" fill="#dc2626" font-size="20" font-weight="800" text-anchor="middle">✕</text>
+              <circle cx="370" cy="104" r="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" />
+              <text x="370" y="111" fill="#dc2626" font-size="20" font-weight="800" text-anchor="middle">✕</text>
             </g>
           </svg>
         </div>
 
         <div id="mech-caption" class="caption-box">
-          步驟 1：受質靠近酶的活性部位，兩者形狀互相配合。
+          步驟 1：受質靠近酶的活性部位，兩者形狀大小緊密互補。
         </div>
 
         <div class="mech-controls">
@@ -126,7 +127,7 @@
             <span><i class="dot dot-enz"></i>酶（亮邊為活性部位）</span>
             <span><i class="dot dot-sub"></i>受質</span>
             <span><i class="dot dot-prod"></i>生成物（淺色）</span>
-            <span><i class="dot dot-block"></i>抑制劑（阻止進入）</span>
+            <span><i class="dot dot-block"></i>抑制劑（部分形狀互補）</span>
           </div>
           <p class="sim-tip">觀察重點：受質必須剛好撞入酶的凹形「活性部位」才能反應；撞到酶的其他部分或被擋住時會直接彈開。</p>
 
@@ -202,7 +203,7 @@
     <section id="tab-quiz" class="tab-panel">
       <div class="card quiz-card">
         <h2>隨堂小測驗</h2>
-        <p class="quiz-intro">請填寫個人資料並完成以下 6 題，提交後系統會即時顯示成績並把答案紀錄給老師。</p>
+        <p class="quiz-intro">請選擇班別及學號並完成以下 6 題，提交後系統會即時顯示成績並把答案紀錄給老師。</p>
 
         <form id="quiz-form" novalidate>
           <div class="student-info-grid">
