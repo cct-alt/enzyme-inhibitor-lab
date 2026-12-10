@@ -1,8 +1,8 @@
 // =========================================================================
-// 設定區：請將部署好的 Google Apps Script 網頁應用程式網址貼在下方引號內
-// 例如："https://script.google.com/macros/s/AKfycbxxxx.../exec"
+// 設定區：Google Apps Script 網頁應用程式網址
 // =========================================================================
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKiaV5xQwpfv_BrDJFruVp9MJLbdntJgocj9v4kN8y6wpsBc4ln5FKm8HhGPntkiPA/exec";
+
 // =========================================================================
 // 分頁切換
 // =========================================================================
@@ -40,8 +40,8 @@ const mechCaptions = {
     "步驟 3：受質轉化為生成物並釋出，酶恢復原狀可重複使用。",
   ],
   block: [
-    "步驟 1：抑制劑直接進入並佔據酶的活性部位。",
-    "步驟 2：受質靠近活性部位，但入口已被抑制劑完全擋住。",
+    "步驟 1：抑制劑雖與受質形狀不同，但左端半圓部分與活性部位互補，因而進入並佔據活性部位。",
+    "步驟 2：受質靠近活性部位，但入口已被抑制劑的方塊端擋住。",
     "步驟 3：抑制劑阻止受質進入活性部位，受質被彈開，無法形成生成物。",
   ],
   shape: [
@@ -67,7 +67,6 @@ function lerp(a, b, t) {
 }
 
 function buildEnzymePath(deformAmount) {
-  // deformAmount: 0 = 精準半圓凹槽 (r=34, 圓心 285,150)，1 = 外凸變形
   const topLipY = lerp(116, 124, deformAmount);
   const botLipY = lerp(184, 176, deformAmount);
   const midX = lerp(251, 306, deformAmount);
@@ -125,7 +124,6 @@ function renderMechAnimation() {
       elSubGroup.setAttribute("transform", `translate(${sx}, 150)`);
     } else if (p < 0.67) {
       const t = (p - 0.34) / 0.33;
-      // 緊密嵌入活性部位圓心 (285, 150)
       const sx = lerp(355, 285, Math.min(1, t * 1.55));
       elSubGroup.setAttribute("transform", `translate(${sx}, 150)`);
     } else {
@@ -141,17 +139,17 @@ function renderMechAnimation() {
     if (p < 0.34) {
       const t = p / 0.34;
       elInhBlock.setAttribute("transform", `translate(${lerp(425, 285, t)}, ${lerp(62, 150, t)})`);
-      elSubGroup.setAttribute("transform", `translate(540, 150)`);
+      elSubGroup.setAttribute("transform", `translate(545, 150)`);
     } else if (p < 0.67) {
       const t = (p - 0.34) / 0.33;
       elInhBlock.setAttribute("transform", `translate(285, 150)`);
-      // 兩個半徑 32 的圓相切於 x = 285 + 64 = 349
-      elSubGroup.setAttribute("transform", `translate(${lerp(540, 350, t)}, 150)`);
+      // 抑制劑方塊右緣在 285 + 50 = 335，受質半徑 32 -> 於 x = 368 碰撞彈開
+      elSubGroup.setAttribute("transform", `translate(${lerp(545, 368, t)}, 150)`);
       if (t > 0.78) elReject.setAttribute("opacity", "1");
     } else {
       const t = (p - 0.67) / 0.33;
       elInhBlock.setAttribute("transform", `translate(285, 150)`);
-      elSubGroup.setAttribute("transform", `translate(${lerp(350, 505, t)}, ${lerp(150, 205, t)})`);
+      elSubGroup.setAttribute("transform", `translate(${lerp(368, 515, t)}, ${lerp(150, 205, t)})`);
       elReject.setAttribute("opacity", "1");
     }
   } else if (mode === "shape") {
@@ -232,7 +230,7 @@ renderMechAnimation();
 requestAnimationFrame(tickMech);
 
 // =========================================================================
-// 分頁 2：探究實驗室（互補活性部位 + 彈性防重疊碰撞 + 僅阻止進入型抑制劑）
+// 分頁 2：探究實驗室（T 形部分互補抑制劑 + 明顯反應速率差距 + 彈性碰撞）
 // =========================================================================
 const simCanvas = document.getElementById("sim-canvas");
 const simCtx = simCanvas.getContext("2d");
@@ -241,15 +239,19 @@ const graphCtx = graphCanvas.getContext("2d");
 
 const SIM_W = 520;
 const SIM_H = 300;
-const ENZYME_COUNT = 10;
+const ENZYME_COUNT = 12;
+const INHIBITOR_COUNT = 24;
+const PREBOUND_COUNT = 8; // 初始即有 8 粒酶被抑制劑佔據，確保起步斜率明顯下降
 
-// 酶與互補半圓活性部位的精準幾何常數
-const ENZ_R = 20;      // 酶本體外圓半徑
-const SITE_D = 19;     // 活性部位凹槽圓心離酶中心距離
-const SITE_R = 8.5;    // 活性部位半圓凹槽半徑（與半徑 7.5 的受質／抑制劑精準互補）
-const SUB_R = 7.5;     // 受質半徑
-const INH_R = 7.5;     // 阻止進入抑制劑半徑
-const PROD_R = 5.5;    // 生成物半徑
+// 酶、受質與 T 形抑制劑的精準幾何常數
+const ENZ_R = 19;       // 酶本體外圓半徑
+const SITE_D = 18;      // 活性部位凹槽圓心離酶中心距離
+const SITE_R = 8.5;     // 活性部位半圓凹槽半徑
+const SUB_R = 7.5;      // 受質半徑（圓形）
+const INH_TIP_R = 7.5;  // 抑制劑左端互補半圓半徑
+const INH_SHIFT = 4.5;  // 抑制劑半圓圓心相對自身幾何中心的偏移量 (-4.5, 0)
+const INH_COLL_R = 11.5;// 抑制劑自由移動時的碰撞半徑（包覆 T 形方塊端）
+const PROD_R = 5.5;     // 淺色生成物半徑
 
 const X_INT = (ENZ_R * ENZ_R - SITE_R * SITE_R + SITE_D * SITE_D) / (2 * SITE_D);
 const Y_INT = Math.sqrt(ENZ_R * ENZ_R - X_INT * X_INT);
@@ -258,7 +260,6 @@ const SITE_BETA = Math.atan2(Y_INT, X_INT - SITE_D);
 
 const labState = {
   type: "none",       // "none" | "block"
-  conc: 60,           // 20 | 40 | 60 | 80
   substrateInit: 40,  // 20 | 40 | 60
   speed: 1,           // 1 | 2 | 4
   running: false,
@@ -280,9 +281,6 @@ const elStatSub = document.getElementById("stat-substrate");
 const elStatProd = document.getElementById("stat-product");
 const elStatBlocked = document.getElementById("stat-blocked");
 const elStatusBadge = document.getElementById("lab-status-badge");
-const sliderConc = document.getElementById("slider-conc");
-const concWrap = document.getElementById("conc-slider-wrap");
-const valConc = document.getElementById("val-conc");
 const sliderSub = document.getElementById("slider-sub");
 const valSub = document.getElementById("val-sub");
 const btnStart = document.getElementById("lab-start-btn");
@@ -306,6 +304,13 @@ function getActiveSitePos(enz) {
   };
 }
 
+function getBoundInhibitorPos(enz) {
+  return {
+    x: enz.x + Math.cos(enz.angle) * (SITE_D + INH_SHIFT),
+    y: enz.y + Math.sin(enz.angle) * (SITE_D + INH_SHIFT),
+  };
+}
+
 function randomVelocity(minSpeed, maxSpeed) {
   const angle = Math.random() * Math.PI * 2;
   const spd = randRange(minSpeed, maxSpeed);
@@ -314,7 +319,7 @@ function randomVelocity(minSpeed, maxSpeed) {
 
 function findNonOverlappingPos(r, existing) {
   const margin = r + 6;
-  for (let attempt = 0; attempt < 80; attempt++) {
+  for (let attempt = 0; attempt < 90; attempt++) {
     const x = randRange(margin, SIM_W - margin);
     const y = randRange(margin, SIM_H - margin);
     let ok = true;
@@ -341,13 +346,13 @@ function initParticles() {
 
   const placed = [];
 
-  // 1. 建立 10 粒互不重疊的酶（具不同活性部位朝向與緩慢自轉）
+  // 1. 建立 12 粒互不重疊的酶（4 欄 × 3 列）
   for (let i = 0; i < ENZYME_COUNT; i++) {
-    const col = i % 5;
-    const row = Math.floor(i / 5);
-    const x = 62 + col * 98 + randRange(-14, 14);
-    const y = 80 + row * 140 + randRange(-18, 18);
-    const vel = randomVelocity(22, 42);
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const x = 68 + col * 126 + randRange(-10, 10);
+    const y = 55 + row * 95 + randRange(-8, 8);
+    const vel = randomVelocity(24, 44);
     const enz = {
       id: i,
       x,
@@ -357,20 +362,72 @@ function initParticles() {
       r: ENZ_R,
       mass: 6,
       angle: randRange(0, Math.PI * 2),
-      vAngle: randRange(-0.45, 0.45),
+      vAngle: randRange(-0.42, 0.42),
       state: "free", // "free" | "catalyzing" | "blocked"
       timer: 0,
-      maxTimer: 0.4,
+      maxTimer: 0.34,
       blockInhId: null,
     };
     labState.enzymes.push(enz);
     placed.push(enz);
   }
 
-  // 2. 建立互不重疊的受質
+  // 2. 若為「有抑制劑」模式，先配置 T 形部分互補抑制劑（其中 8 粒於初始即佔據活性部位）
+  if (labState.type === "block") {
+    const preboundIndices = [...Array(ENZYME_COUNT).keys()]
+      .sort(() => Math.random() - 0.5)
+      .slice(0, PREBOUND_COUNT);
+
+    for (let i = 0; i < INHIBITOR_COUNT; i++) {
+      if (i < preboundIndices.length) {
+        const enz = labState.enzymes[preboundIndices[i]];
+        const pos = getBoundInhibitorPos(enz);
+        const duration = randRange(2.2, 6.8);
+        enz.state = "blocked";
+        enz.timer = duration;
+        enz.maxTimer = duration;
+        enz.blockInhId = i;
+        const inh = {
+          id: i,
+          x: pos.x,
+          y: pos.y,
+          vx: enz.vx,
+          vy: enz.vy,
+          r: INH_COLL_R,
+          mass: 1.2,
+          angle: enz.angle,
+          vAngle: randRange(-1.6, 1.6),
+          boundEnzymeId: enz.id,
+          cooldown: 0,
+        };
+        labState.inhibitors.push(inh);
+        placed.push(inh);
+      } else {
+        const pos = findNonOverlappingPos(INH_COLL_R, placed);
+        const vel = randomVelocity(175, 225);
+        const inh = {
+          id: i,
+          x: pos.x,
+          y: pos.y,
+          vx: vel.vx,
+          vy: vel.vy,
+          r: INH_COLL_R,
+          mass: 1.2,
+          angle: randRange(0, Math.PI * 2),
+          vAngle: randRange(-1.8, 1.8),
+          boundEnzymeId: null,
+          cooldown: 0,
+        };
+        labState.inhibitors.push(inh);
+        placed.push(inh);
+      }
+    }
+  }
+
+  // 3. 建立互不重疊的圓形受質
   for (let i = 0; i < labState.substrateInit; i++) {
     const pos = findNonOverlappingPos(SUB_R, placed);
-    const vel = randomVelocity(110, 155);
+    const vel = randomVelocity(165, 215);
     const sub = {
       x: pos.x,
       y: pos.y,
@@ -381,29 +438,6 @@ function initParticles() {
     };
     labState.substrates.push(sub);
     placed.push(sub);
-  }
-
-  // 3. 建立阻止進入型抑制劑（互不重疊）
-  if (labState.type === "block") {
-    const countMap = { 20: 5, 40: 11, 60: 18, 80: 28 };
-    const inhCount = countMap[labState.conc] || 18;
-    for (let i = 0; i < inhCount; i++) {
-      const pos = findNonOverlappingPos(INH_R, placed);
-      const vel = randomVelocity(105, 150);
-      const inh = {
-        id: i,
-        x: pos.x,
-        y: pos.y,
-        vx: vel.vx,
-        vy: vel.vy,
-        r: INH_R,
-        mass: 1,
-        boundEnzymeId: null,
-        cooldown: 0,
-      };
-      labState.inhibitors.push(inh);
-      placed.push(inh);
-    }
   }
 
   updateLabStats();
@@ -448,14 +482,12 @@ function resolveElasticCollision(a, b) {
   const invB = 1 / b.mass;
   const totalInv = invA + invB;
 
-  // 立即分開重疊部分
   const overlap = minDist - dist;
   a.x -= nx * overlap * (invA / totalInv);
   a.y -= ny * overlap * (invA / totalInv);
   b.x += nx * overlap * (invB / totalInv);
   b.y += ny * overlap * (invB / totalInv);
 
-  // 彈性速度反彈
   const rvx = b.vx - a.vx;
   const rvy = b.vy - a.vy;
   const velAlongNormal = rvx * nx + rvy * ny;
@@ -484,32 +516,30 @@ function keepSpeedInRange(obj, minSpd, maxSpd) {
   }
 }
 
-function isHittingActiveSite(enz, particle) {
+function isHittingActiveSite(enz, particle, maxAngle, extraDist) {
   const angleToP = Math.atan2(particle.y - enz.y, particle.x - enz.x);
   const angleDiff = Math.abs(normalizeAngle(angleToP - enz.angle));
-  // 必須從活性部位開口方向進入（約 ±34° 內）且接觸到凹槽範圍
-  if (angleDiff > 0.6) return false;
+  if (angleDiff > maxAngle) return false;
   const site = getActiveSitePos(enz);
-  return Math.hypot(particle.x - site.x, particle.y - site.y) < SITE_R + particle.r + 1.5;
+  return Math.hypot(particle.x - site.x, particle.y - site.y) < SITE_R + particle.r + extraDist;
 }
 
 function stepSimulation(dt) {
   labState.simTime += dt;
   labState.sampleTimer += dt;
 
-  // 1. 移動酶、旋轉並處理計時器（釋出生成物／鬆脫抑制劑）
+  // 1. 移動酶、旋轉並處理計時器（釋出淺色生成物／鬆脫 T 形抑制劑）
   labState.enzymes.forEach((enz) => {
     enz.x += enz.vx * dt;
     enz.y += enz.vy * dt;
     enz.angle = normalizeAngle(enz.angle + enz.vAngle * dt);
-    clampToWalls(enz, enz.state === "free" ? 3 : 8);
+    clampToWalls(enz, enz.state === "blocked" ? 16 : enz.state === "catalyzing" ? 9 : 3);
 
     if (enz.state === "catalyzing") {
       enz.timer -= dt;
       if (enz.timer <= 0) {
         enz.state = "free";
-        // 從活性部位開口平順推出一粒淺色生成物
-        const spawnDist = ENZ_R + PROD_R + 4;
+        const spawnDist = ENZ_R + PROD_R + 5;
         const outAngle = enz.angle + randRange(-0.35, 0.35);
         const prod = {
           x: Math.max(PROD_R + 3, Math.min(SIM_W - PROD_R - 3, enz.x + Math.cos(enz.angle) * spawnDist)),
@@ -527,13 +557,13 @@ function stepSimulation(dt) {
         const inh = labState.inhibitors.find((x) => x.id === enz.blockInhId);
         if (inh) {
           inh.boundEnzymeId = null;
-          inh.cooldown = 0.75;
-          const outDist = ENZ_R + INH_R + 3;
-          const outAngle = enz.angle + randRange(-0.4, 0.4);
-          inh.x = Math.max(INH_R + 3, Math.min(SIM_W - INH_R - 3, enz.x + Math.cos(enz.angle) * outDist));
-          inh.y = Math.max(INH_R + 3, Math.min(SIM_H - INH_R - 3, enz.y + Math.sin(enz.angle) * outDist));
-          inh.vx = Math.cos(outAngle) * randRange(110, 145);
-          inh.vy = Math.sin(outAngle) * randRange(110, 145);
+          inh.cooldown = 0.28;
+          const outDist = ENZ_R + INH_COLL_R + 6;
+          const outAngle = enz.angle + randRange(-0.38, 0.38);
+          inh.x = Math.max(INH_COLL_R + 3, Math.min(SIM_W - INH_COLL_R - 3, enz.x + Math.cos(enz.angle) * outDist));
+          inh.y = Math.max(INH_COLL_R + 3, Math.min(SIM_H - INH_COLL_R - 3, enz.y + Math.sin(enz.angle) * outDist));
+          inh.vx = Math.cos(outAngle) * randRange(175, 220);
+          inh.vy = Math.sin(outAngle) * randRange(175, 220);
         }
         enz.blockInhId = null;
         enz.state = "free";
@@ -553,7 +583,8 @@ function stepSimulation(dt) {
     if (inh.boundEnzymeId === null) {
       inh.x += inh.vx * dt;
       inh.y += inh.vy * dt;
-      clampToWalls(inh);
+      inh.angle = normalizeAngle(inh.angle + inh.vAngle * dt);
+      clampToWalls(inh, 2);
     }
   });
 
@@ -570,25 +601,30 @@ function stepSimulation(dt) {
     }
   }
 
-  // 4. 抑制劑與酶互動：只有撞到空置的活性部位才會卡住，其餘位置彈開
-  const bindTimeMap = { 20: 1.6, 40: 1.9, 60: 2.2, 80: 2.5 };
-  const bindDuration = bindTimeMap[labState.conc] || 2.1;
-
+  // 4. T 形抑制劑與酶互動：撞入空置的活性部位即卡住一段較長時間，其餘位置彈開
   labState.inhibitors.forEach((inh) => {
     if (inh.boundEnzymeId !== null) return;
     for (const enz of labState.enzymes) {
-      if (enz.state === "free" && inh.cooldown <= 0 && isHittingActiveSite(enz, inh)) {
+      if (enz.state === "free" && inh.cooldown <= 0 && isHittingActiveSite(enz, inh, 0.9, 3.5)) {
+        const duration = randRange(6.2, 8.2);
         enz.state = "blocked";
-        enz.timer = bindDuration;
-        enz.maxTimer = bindDuration;
+        enz.timer = duration;
+        enz.maxTimer = duration;
         enz.blockInhId = inh.id;
         inh.boundEnzymeId = enz.id;
+        inh.angle = enz.angle;
         break;
       }
-      // 撞到酶的其他部分或已被佔用的活性部位 -> 彈開
       if (enz.state !== "free") {
-        const site = getActiveSitePos(enz);
-        const plug = { x: site.x, y: site.y, vx: enz.vx, vy: enz.vy, r: INH_R, mass: enz.mass };
+        const plugPos = enz.state === "blocked" ? getBoundInhibitorPos(enz) : getActiveSitePos(enz);
+        const plug = {
+          x: plugPos.x,
+          y: plugPos.y,
+          vx: enz.vx,
+          vy: enz.vy,
+          r: enz.state === "blocked" ? INH_COLL_R : SUB_R,
+          mass: enz.mass,
+        };
         if (resolveElasticCollision(plug, inh)) {
           enz.vx = plug.vx;
           enz.vy = plug.vy;
@@ -598,31 +634,36 @@ function stepSimulation(dt) {
     }
   });
 
-  // 5. 受質與酶互動：必須撞入空置的「活性部位」才能結合，撞到背面或被阻擋時皆彈開
+  // 5. 受質與酶互動：必須撞入空置的「活性部位」才能反應；撞到酶背面或被 T 形抑制劑擋住時皆彈開
   for (let i = labState.substrates.length - 1; i >= 0; i--) {
     const sub = labState.substrates[i];
     let bound = false;
 
     for (const enz of labState.enzymes) {
-      if (enz.state === "free" && isHittingActiveSite(enz, sub)) {
+      if (enz.state === "free" && isHittingActiveSite(enz, sub, 0.72, 1.8)) {
         enz.state = "catalyzing";
-        enz.timer = 0.42;
-        enz.maxTimer = 0.42;
+        enz.timer = 0.32;
+        enz.maxTimer = 0.32;
         labState.substrates.splice(i, 1);
         bound = true;
         break;
       }
 
-      // 若活性部位已被抑制劑阻擋或正在催化，先對凸出的卡位粒子進行反彈，避免穿過抑制劑
       if (enz.state !== "free") {
-        const site = getActiveSitePos(enz);
-        const plug = { x: site.x, y: site.y, vx: enz.vx, vy: enz.vy, r: SUB_R, mass: enz.mass };
+        const plugPos = enz.state === "blocked" ? getBoundInhibitorPos(enz) : getActiveSitePos(enz);
+        const plug = {
+          x: plugPos.x,
+          y: plugPos.y,
+          vx: enz.vx,
+          vy: enz.vy,
+          r: enz.state === "blocked" ? INH_COLL_R + 0.5 : SUB_R,
+          mass: enz.mass,
+        };
         if (resolveElasticCollision(plug, sub)) {
           enz.vx = plug.vx;
           enz.vy = plug.vy;
         }
       }
-      // 撞到酶本體其他部位 -> 彈開
       resolveElasticCollision(enz, sub);
     }
     if (bound) continue;
@@ -635,7 +676,7 @@ function stepSimulation(dt) {
     });
   });
 
-  // 7. 所有自由小粒子（受質、自由抑制劑、生成物）兩兩彈性碰撞防重疊
+  // 7. 所有自由小粒子兩兩彈性碰撞防重疊
   const freeSmall = [
     ...labState.substrates,
     ...labState.inhibitors.filter((inh) => inh.boundEnzymeId === null),
@@ -647,31 +688,32 @@ function stepSimulation(dt) {
     }
   }
 
-  // 8. 速度微調與牆壁邊界修整 + 同步已結合抑制劑位置
+  // 8. 速度範圍維護、牆壁修整與同步已結合抑制劑位置角度
   labState.enzymes.forEach((enz) => {
-    keepSpeedInRange(enz, 18, 48);
-    clampToWalls(enz, enz.state === "free" ? 3 : 8);
+    keepSpeedInRange(enz, 20, 48);
+    clampToWalls(enz, enz.state === "blocked" ? 16 : enz.state === "catalyzing" ? 9 : 3);
   });
 
   labState.inhibitors.forEach((inh) => {
     if (inh.boundEnzymeId !== null) {
       const enz = labState.enzymes[inh.boundEnzymeId];
-      const site = getActiveSitePos(enz);
-      inh.x = site.x;
-      inh.y = site.y;
+      const pos = getBoundInhibitorPos(enz);
+      inh.x = pos.x;
+      inh.y = pos.y;
+      inh.angle = enz.angle;
     } else {
-      keepSpeedInRange(inh, 90, 165);
-      clampToWalls(inh);
+      keepSpeedInRange(inh, 165, 230);
+      clampToWalls(inh, 2);
     }
   });
 
   labState.substrates.forEach((s) => {
-    keepSpeedInRange(s, 95, 170);
+    keepSpeedInRange(s, 155, 220);
     clampToWalls(s);
   });
 
   labState.products.forEach((p) => {
-    keepSpeedInRange(p, 45, 105);
+    keepSpeedInRange(p, 45, 100);
     clampToWalls(p);
   });
 
@@ -713,7 +755,6 @@ function saveCurrentCurve() {
     labState.inhibitedRecord = {
       points: copy,
       maxSub: labState.substrateInit,
-      label: `阻止進入 (${labState.conc}%)`,
       finished: labState.finished,
     };
   }
@@ -724,24 +765,23 @@ function drawSim() {
   simCtx.fillStyle = "#f8fafc";
   simCtx.fillRect(0, 0, SIM_W, SIM_H);
 
-  // 1. 先繪製淺色生成物（置於最底層，讓畫面更清爽）
+  // 1. 淺色生成物（置於底層，減少視覺雜亂）
   labState.products.forEach((p) => {
     simCtx.beginPath();
-    simCtx.fillStyle = "rgba(253, 224, 71, 0.36)";
-    simCtx.strokeStyle = "rgba(202, 138, 4, 0.32)";
+    simCtx.fillStyle = "rgba(253, 224, 71, 0.34)";
+    simCtx.strokeStyle = "rgba(202, 138, 4, 0.30)";
     simCtx.lineWidth = 1.2;
     simCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     simCtx.fill();
     simCtx.stroke();
   });
 
-  // 2. 繪製酶（含精準半圓凹槽活性部位與亮色內邊框）
+  // 2. 酶（含精準半圓凹槽活性部位與亮邊提示）
   labState.enzymes.forEach((enz) => {
     simCtx.save();
     simCtx.translate(enz.x, enz.y);
     simCtx.rotate(enz.angle);
 
-    // 酶主體外輪廓 + 精準半圓凹槽
     simCtx.beginPath();
     simCtx.arc(0, 0, ENZ_R, ENZ_ALPHA, Math.PI * 2 - ENZ_ALPHA, false);
     simCtx.arc(SITE_D, 0, SITE_R, -SITE_BETA, SITE_BETA, true);
@@ -752,7 +792,6 @@ function drawSim() {
     simCtx.fill();
     simCtx.stroke();
 
-    // 活性部位凹槽亮色標示邊（一眼看清活性部位在哪一側）
     simCtx.beginPath();
     simCtx.arc(SITE_D, 0, SITE_R, -SITE_BETA - 0.14, SITE_BETA + 0.14, true);
     simCtx.strokeStyle = enz.state === "catalyzing" ? "#fde047" : "#bfdbfe";
@@ -760,7 +799,7 @@ function drawSim() {
     simCtx.lineCap = "round";
     simCtx.stroke();
 
-    // 催化中：把受質精準畫在凹槽內，展示完全互補結合並漸變為淺黃生成物
+    // 催化中：受質精準嵌合在凹槽內轉化為淺黃生成物
     if (enz.state === "catalyzing") {
       const progress = 1 - Math.max(0, enz.timer / enz.maxTimer);
       simCtx.beginPath();
@@ -775,7 +814,7 @@ function drawSim() {
     simCtx.restore();
   });
 
-  // 3. 繪製自由受質（鮮明綠色圓形，與凹槽形狀大小互補）
+  // 3. 受質（鮮明綠色圓形）
   labState.substrates.forEach((s) => {
     simCtx.beginPath();
     simCtx.fillStyle = "#10b981";
@@ -786,15 +825,52 @@ function drawSim() {
     simCtx.stroke();
   });
 
-  // 4. 繪製阻止進入型抑制劑（鮮明橙色圓形，卡入活性部位時完全吻合）
+  // 4. T 形部分互補抑制劑（左端半圓與活性部位互補，右端寬大方塊與受質明顯不同）
   labState.inhibitors.forEach((inh) => {
+    simCtx.save();
+    simCtx.translate(inh.x, inh.y);
+    simCtx.rotate(inh.angle);
+
+    // 整體外輪廓（左半圓圓心在 -INH_SHIFT, 0；右方塊從 x = -1 到 +10.5，高度 ±10.5）
     simCtx.beginPath();
+    simCtx.arc(-INH_SHIFT, 0, INH_TIP_R, Math.PI / 2, Math.PI * 1.5, false);
+    simCtx.lineTo(-1, -INH_TIP_R);
+    simCtx.lineTo(-1, -10.5);
+    simCtx.lineTo(10.5, -10.5);
+    simCtx.lineTo(10.5, 10.5);
+    simCtx.lineTo(-1, 10.5);
+    simCtx.lineTo(-1, INH_TIP_R);
+    simCtx.closePath();
     simCtx.fillStyle = "#f97316";
-    simCtx.strokeStyle = "#c2410c";
-    simCtx.lineWidth = 1.8;
-    simCtx.arc(inh.x, inh.y, inh.r, 0, Math.PI * 2);
     simCtx.fill();
+
+    // 右側寬大方塊加上略深橙色，強化「只有左端半圓互補」的視覺區別
+    simCtx.fillStyle = "#ea580c";
+    simCtx.fillRect(-1, -10.5, 11.5, 21);
+
+    // 淺色分界線與深橙外框
+    simCtx.beginPath();
+    simCtx.moveTo(-1, -INH_TIP_R + 1);
+    simCtx.lineTo(-1, INH_TIP_R - 1);
+    simCtx.strokeStyle = "#fed7aa";
+    simCtx.lineWidth = 1.4;
     simCtx.stroke();
+
+    simCtx.beginPath();
+    simCtx.arc(-INH_SHIFT, 0, INH_TIP_R, Math.PI / 2, Math.PI * 1.5, false);
+    simCtx.lineTo(-1, -INH_TIP_R);
+    simCtx.lineTo(-1, -10.5);
+    simCtx.lineTo(10.5, -10.5);
+    simCtx.lineTo(10.5, 10.5);
+    simCtx.lineTo(-1, 10.5);
+    simCtx.lineTo(-1, INH_TIP_R);
+    simCtx.closePath();
+    simCtx.strokeStyle = "#9a3412";
+    simCtx.lineWidth = 1.8;
+    simCtx.lineJoin = "round";
+    simCtx.stroke();
+
+    simCtx.restore();
   });
 }
 
@@ -924,11 +1000,6 @@ document.querySelectorAll("#lab-type-selector .pill-btn").forEach((btn) => {
     btn.classList.add("active");
     labState.type = btn.dataset.type;
 
-    const isNone = labState.type === "none";
-    sliderConc.disabled = isNone;
-    concWrap.classList.toggle("disabled", isNone);
-    valConc.textContent = isNone ? "0%" : `${labState.conc}%`;
-
     labState.running = false;
     labState.paused = false;
     btnStart.disabled = false;
@@ -937,12 +1008,6 @@ document.querySelectorAll("#lab-type-selector .pill-btn").forEach((btn) => {
     btnPause.textContent = "暫停";
     initParticles();
   });
-});
-
-sliderConc.addEventListener("input", () => {
-  labState.conc = Number(sliderConc.value);
-  valConc.textContent = `${labState.conc}%`;
-  if (!labState.running) initParticles();
 });
 
 sliderSub.addEventListener("input", () => {
@@ -994,7 +1059,7 @@ document.getElementById("lab-clear-ref-btn").addEventListener("click", () => {
 
 const insightTexts = {
   start:
-    "【起步階段斜率】沒有抑制劑（虛線）時，全部酶的活性部位都空著，受質碰撞並成功結合的機會最高，每秒產出最多生成物，曲線最陡峭；加入抑制劑（實線）後，部分活性部位被抑制劑擋住，受質被彈開，反應速率減慢，斜率較平緩。",
+    "【起步階段斜率】沒有抑制劑（虛線）時，全部酶的活性部位都空著，受質碰撞並成功結合的機會最高，每秒產出最多生成物，曲線最陡峭；加入抑制劑（實線）後，大部分活性部位被抑制劑佔據並擋住受質，反應速率大幅減慢，斜率明顯平緩得多。",
   middle:
     "【中段彎曲變慢】隨著反應進行，容器內剩餘的受質越來越少，受質剛好撞入酶活性部位的機會下降，所以不論有沒有抑制劑，生成速率都會逐漸放慢，曲線慢慢彎平。",
   plateau:
@@ -1017,8 +1082,6 @@ document.querySelectorAll(".btn-insight").forEach((btn) => {
   });
 });
 
-valConc.textContent = "0%";
-concWrap.classList.add("disabled");
 initParticles();
 
 // =========================================================================
