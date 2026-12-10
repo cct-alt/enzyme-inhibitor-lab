@@ -51,11 +51,12 @@
               <text id="active-site-label" x="306" y="61" fill="#334155" font-size="14" font-weight="600">活性部位</text>
             </g>
 
-            <!-- 抑制劑：阻止進入（左半部半圓與活性部位互補，右半部為不同形狀的方形凸出） -->
+            <!-- 抑制劑：阻止進入（T 形插頭：左端半圓與活性部位互補，右端為寬大方塊） -->
             <g id="inh-block-group" opacity="0">
-              <path d="M 0 -32 A 32 32 0 0 0 0 32 L 10 32 L 10 21 L 42 21 L 42 -21 L 10 -21 L 10 -32 Z"
+              <path d="M 0 -32 A 32 32 0 0 0 0 32 L 10 32 L 10 44 L 50 44 L 50 -44 L 10 -44 L 10 -32 Z"
                 fill="#f97316" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" />
-              <text x="5" y="6" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">抑制劑</text>
+              <line x1="10" y1="-31" x2="10" y2="31" stroke="#fed7aa" stroke-width="2" stroke-dasharray="4 3" />
+              <text x="16" y="6" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">抑制劑</text>
             </g>
 
             <!-- 抑制劑：改變形狀（頂部三角形與酶底部缺口緊密吻合） -->
@@ -82,8 +83,8 @@
 
             <!-- 無法結合標記 -->
             <g id="reject-mark" opacity="0">
-              <circle cx="370" cy="104" r="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" />
-              <text x="370" y="111" fill="#dc2626" font-size="20" font-weight="800" text-anchor="middle">✕</text>
+              <circle cx="378" cy="100" r="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" />
+              <text x="378" y="107" fill="#dc2626" font-size="20" font-weight="800" text-anchor="middle">✕</text>
             </g>
           </svg>
         </div>
@@ -117,7 +118,7 @@
             <div class="live-stats">
               <span class="stat-pill stat-sub">剩餘受質：<strong id="stat-substrate">40</strong></span>
               <span class="stat-pill stat-prod">生成物：<strong id="stat-product">0</strong></span>
-              <span class="stat-pill stat-blk">被阻擋的酶：<strong id="stat-blocked">0 / 10</strong></span>
+              <span class="stat-pill stat-blk">被阻擋的酶：<strong id="stat-blocked">0 / 12</strong></span>
             </div>
           </div>
 
@@ -127,9 +128,15 @@
             <span><i class="dot dot-enz"></i>酶（亮邊為活性部位）</span>
             <span><i class="dot dot-sub"></i>受質</span>
             <span><i class="dot dot-prod"></i>生成物（淺色）</span>
-            <span><i class="dot dot-block"></i>抑制劑（部分形狀互補）</span>
+            <span class="legend-svg-item">
+              <svg width="22" height="16" viewBox="-12 -11 25 22" aria-hidden="true">
+                <path d="M -4 -7 A 7 7 0 0 0 -4 7 L 0 7 L 0 10 L 11 10 L 11 -10 L 0 -10 L 0 -7 Z"
+                  fill="#f97316" stroke="#9a3412" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+              抑制劑（只有半圓端互補）
+            </span>
           </div>
-          <p class="sim-tip">觀察重點：受質必須剛好撞入酶的凹形「活性部位」才能反應；撞到酶的其他部分或被擋住時會直接彈開。</p>
+          <p class="sim-tip">觀察重點：受質必須剛好撞入酶的凹形「活性部位」才能反應；抑制劑雖與受質不同形狀，但半圓端可卡入活性部位並用方塊端把受質擋開。</p>
 
           <div class="controls-panel">
             <div class="control-row">
@@ -141,15 +148,6 @@
             </div>
 
             <div class="sliders-row">
-              <div class="slider-box" id="conc-slider-wrap">
-                <div class="slider-header">
-                  <label for="slider-conc">抑制劑濃度</label>
-                  <strong id="val-conc">0%</strong>
-                </div>
-                <input id="slider-conc" type="range" min="20" max="80" step="20" value="60" disabled />
-                <div class="slider-ticks"><span>20%</span><span>40%</span><span>60%</span><span>80%</span></div>
-              </div>
-
               <div class="slider-box">
                 <div class="slider-header">
                   <label for="slider-sub">初始受質數量</label>
@@ -272,8 +270,8 @@
             <p class="q-title">6. 【多項選擇題】在探究實驗室中，如果你希望曲線最後的水平高度（生成物總產量）上升，應該改變哪一項條件？</p>
             <div class="options-list">
               <label class="option-label"><input type="radio" name="q6" value="A" /> A. 增加初始受質數量</label>
-              <label class="option-label"><input type="radio" name="q6" value="B" /> B. 調低抑制劑濃度</label>
-              <label class="option-label"><input type="radio" name="q6" value="C" /> C. 調高抑制劑濃度</label>
+              <label class="option-label"><input type="radio" name="q6" value="B" /> B. 移除抑制劑</label>
+              <label class="option-label"><input type="radio" name="q6" value="C" /> C. 加入抑制劑</label>
               <label class="option-label"><input type="radio" name="q6" value="D" /> D. 加快動畫播放速度</label>
             </div>
             <div class="q-feedback" id="fb-q6"></div>
