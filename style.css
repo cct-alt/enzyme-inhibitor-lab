@@ -287,6 +287,12 @@ body {
   align-items: center;
 }
 
+.legend-svg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .sim-tip {
   margin: 0 0 12px;
   font-size: 0.84rem;
@@ -309,12 +315,6 @@ body {
 .dot-enz { background: #3b82f6; }
 .dot-sub { background: #10b981; }
 .dot-prod { background: rgba(253, 224, 71, 0.55); border: 1px solid rgba(202, 138, 4, 0.45); }
-.dot-block {
-  width: 16px;
-  height: 11px;
-  border-radius: 6px 2px 2px 6px;
-  background: #f97316;
-}
 
 .line-dashed,
 .line-solid {
@@ -376,8 +376,8 @@ body {
 
 .sliders-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  grid-template-columns: 1fr;
+  gap: 12px;
   margin-bottom: 14px;
 }
 
@@ -385,17 +385,13 @@ body {
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 12px;
-}
-
-.slider-box.disabled {
-  opacity: 0.5;
+  padding: 10px 14px;
 }
 
 .slider-header {
   display: flex;
   justify-content: space-between;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   margin-bottom: 6px;
 }
 
@@ -409,7 +405,7 @@ input[type="range"] {
 .slider-ticks {
   display: flex;
   justify-content: space-between;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--muted);
 }
 
@@ -520,19 +516,6 @@ input[type="range"] {
   font-family: inherit;
   background: #ffffff;
   color: var(--text);
-}
-
-.req {
-  color: var(--danger);
-}
-
-.input-group input {
-  width: 100%;
-  padding: 10px 12px;
-  font-size: 1rem;
-  border: 2px solid var(--border);
-  border-radius: 8px;
-  font-family: inherit;
 }
 
 .quiz-item {
@@ -647,7 +630,6 @@ input[type="range"] {
 
 @media (max-width: 640px) {
   .mode-switcher,
-  .sliders-row,
   .student-info-grid {
     grid-template-columns: 1fr;
   }
